@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Olamide Times</title>
+<meta name="theme-color" content="#ec8db0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&family=Lora:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #2a0d10;
+    --night-2: #14241a;
+    --paper: #f5eddc;
+    --paper-2: #ece0c6;
+    --ink: #2a2420;
+    --ink-soft: #5d5247;
+    --red: #9e2430;
+    --gold: #b8893a;
+    --gold-soft: #e8c987;
+    --rose-deep: #7a1f45;
+    --green: #2f4a35;
+    --rule: #2a242055;
+    --serif-head: "Playfair Display", Georgia, "Times New Roman", serif;
+    --serif-body: "Lora", Georgia, "Times New Roman", serif;
+    --blackletter: "UnifrakturMaguntia", "Old English Text MT", Georgia, serif;
+    --script: "Great Vibes", "Brush Script MT", cursive;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    background:
+      radial-gradient(ellipse at 50% 0%, #ffd9e6 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 110%, #c84d7c 0%, transparent 60%),
+      #ec8db0;
+    color: var(--ink);
+    font-family: var(--serif-body);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+  /* ---------- The book ---------- */
+  .book {
+    position: relative;
+    z-index: 1;
+    width: min(560px, calc(100vw - 32px));
+    height: min(860px, calc(100dvh - 96px));
+    perspective: 2200px;
+  }
+  .book::before { /* one soft shadow under the whole stack of pages */
+    content: ""; position: absolute; inset: 0; border-radius: 4px 10px 10px 4px;
+    box-shadow: 0 22px 40px -18px rgba(122,31,69,.55);
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 20%, #fffaf0 0%, transparent 60%),
+      linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    border-radius: 4px 10px 10px 4px;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.08),
+      inset 6px 0 14px -8px rgba(0,0,0,.25);
+    transform-origin: left center;
+    transition: transform 0.95s cubic-bezier(.55,.05,.25,1), visibility 0s linear 0s;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+  .page::after { /* light sweep while turning */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,0,0,.18), transparent 35%);
+    opacity: 0; transition: opacity .95s;
+  }
+  .page.flipped {
+    transform: rotateY(-178deg);
+    visibility: hidden;
+    transition: transform 0.95s cubic-bezier(.55,.05,.25,1), visibility 0s linear .95s;
+  }
+  .page.flipped::after { opacity: 1; }
+
+  .page-inner {
+    height: 100%;
+    overflow-y: auto;
+    padding: 22px 22px 28px;
+    scrollbar-width: thin;
+  }
+
+  /* ---------- Newspaper parts ---------- */
+  .runhead {
+    display: flex; justify-content: space-between; gap: 8px;
+    font: 600 10px/1.2 var(--serif-body);
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft);
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 6px; margin-bottom: 4px;
+  }
+  .runhead + .double { border-top: 3px double var(--ink); margin-bottom: 14px; }
+
+  .section-tag {
+    display: inline-block;
+    font: 600 10px/1 var(--serif-body); letter-spacing: .2em; text-transform: uppercase;
+    color: var(--paper); background: var(--red);
+    padding: 5px 9px 4px; margin-bottom: 10px;
+  }
+
+  h2.headline {
+    font-family: var(--serif-head); font-weight: 900;
+    font-size: clamp(26px, 7vw, 38px); line-height: 1.02;
+    letter-spacing: -.01em; margin-bottom: 8px;
+  }
+  .deck {
+    font: italic 400 15px/1.45 var(--serif-body); color: var(--ink-soft);
+    border-bottom: 1px solid var(--rule); padding-bottom: 12px; margin-bottom: 14px;
+  }
+  .byline {
+    font: 600 10px/1 var(--serif-body); letter-spacing: .16em; text-transform: uppercase;
+    color: var(--ink-soft); margin-bottom: 12px;
+  }
+  p { font-size: 15px; line-height: 1.6; text-wrap: pretty; }
+  p + p { margin-top: 10px; }
+  .dropcap::first-letter {
+    float: left; font-family: var(--serif-head); font-weight: 900;
+    font-size: 54px; line-height: .85; padding: 4px 8px 0 0; color: var(--red);
+  }
+
+  figure { margin: 0 0 14px; }
+  figure img {
+    display: block; width: 100%; border: 1px solid var(--ink);
+    filter: sepia(.12) contrast(1.03);
+  }
+  figcaption {
+    font: italic 400 12px/1.45 var(--serif-body); color: var(--ink-soft);
+    padding-top: 6px; border-bottom: 1px solid var(--rule); padding-bottom: 8px;
+  }
+
+  /* ---------- Front page ---------- */
+  .masthead { text-align: center; border-bottom: 3px double var(--ink); padding-bottom: 8px; }
+  .masthead .ears {
+    display: flex; justify-content: space-between; align-items: center;
+    font: 600 9px/1.3 var(--serif-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .masthead .ears span { max-width: 30%; }
+  .masthead h1 {
+    font-family: var(--blackletter); font-weight: 400;
+    font-size: clamp(40px, 12vw, 64px); line-height: 1; margin: 6px 0 4px;
+  }
+  .dateline {
+    display: flex; justify-content: space-between; gap: 6px;
+    border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
+    padding: 5px 2px; margin: 8px 0 16px;
+    font: 600 10px/1.2 var(--serif-body); letter-spacing: .1em; text-transform: uppercase;
+  }
+  .front-headline {
+    text-align: center; font-family: var(--serif-head); font-weight: 900;
+    font-size: clamp(30px, 9vw, 46px); line-height: .98; letter-spacing: -.01em;
+  }
+  .front-sub {
+    text-align: center; font: italic 600 clamp(16px, 4.4vw, 19px)/1.35 var(--serif-head);
+    color: var(--red); margin: 10px 0 14px;
+  }
+  .front-photo { position: relative; }
+  .front-photo img { aspect-ratio: 4 / 4.4; object-fit: cover; object-position: 50% 30%; }
+  .stamp {
+    position: absolute; right: -6px; top: -10px; width: 92px; height: 92px; border-radius: 50%;
+    display: grid; place-items: center; text-align: center;
+    background: var(--red); color: var(--paper);
+    font: 800 11px/1.15 var(--serif-head); letter-spacing: .04em; text-transform: uppercase;
+    transform: rotate(12deg);
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--red), 0 6px 14px rgba(0,0,0,.25);
+  }
+  .stamp b { display: block; font-size: 22px; font-family: var(--serif-head); }
+  .front-cols { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .weather {
+    border: 1px solid var(--ink); padding: 10px 12px;
+    font-size: 13px; line-height: 1.5; background: rgba(255,255,255,.35);
+  }
+  .weather strong {
+    display: block; font: 800 11px/1 var(--serif-head); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  @media (min-width: 520px) { .front-cols { grid-template-columns: 1.6fr 1fr; } }
+
+  .turn-hint {
+    margin-top: 18px; text-align: center;
+    font: italic 400 13px/1 var(--serif-body); color: var(--ink-soft);
+    animation: nudge 2.2s ease-in-out infinite;
+  }
+  @keyframes nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+
+  /* ---------- Music page ---------- */
+  .record-wrap { display: grid; place-items: center; margin: 18px 0 20px; }
+  .record {
+    width: min(240px, 62vw); aspect-ratio: 1; border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--red) 0 17%, var(--gold-soft) 17.5% 18.5%, transparent 19%),
+      repeating-radial-gradient(circle, #1b1716 0 2px, #2b2523 2px 3px);
+    box-shadow: 0 18px 36px -12px rgba(0,0,0,.55), inset 0 0 0 6px #111;
+    position: relative; display: grid; place-items: center;
+  }
+  .record::before { /* shine */
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 30deg, transparent 0 20%, rgba(255,255,255,.12) 25%, transparent 32% 70%, rgba(255,255,255,.08) 75%, transparent 82%);
+  }
+  .record .label {
+    position: relative; text-align: center; color: var(--paper);
+    font: 800 13px/1.1 var(--serif-head); letter-spacing: .04em;
+  }
+  .record .label small { display: block; font: italic 400 9px/1.3 var(--serif-body); opacity: .85; }
+  .record.spinning { animation: spin 3.2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .play-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; max-width: 340px; margin: 0 auto;
+    padding: 15px 20px; border: none; border-radius: 999px; cursor: pointer;
+    background: var(--red); color: var(--paper); text-decoration: none;
+    font: 700 16px/1 var(--serif-head); letter-spacing: .02em;
+    box-shadow: 0 10px 22px -10px rgba(158,36,48,.9);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .play-btn:hover { transform: translateY(-1px); }
+  .play-btn:active { transform: translateY(1px); }
+  .play-btn svg { width: 18px; height: 18px; fill: currentColor; }
+  .play-note { text-align: center; font: italic 400 12px/1.4 var(--serif-body); color: var(--ink-soft); margin-top: 8px; }
+
+  .player-frame {
+    margin: 6px 0 0; border: 1px solid var(--ink); background: #1b1716;
+    box-shadow: 0 14px 30px -14px rgba(0,0,0,.5); overflow: hidden; border-radius: 6px;
+  }
+  .player-frame iframe { display: block; width: 100%; height: 252px; border: 0; }
+  .love-note {
+    text-align: center; font-family: var(--script); font-size: 30px; line-height: 1.1; color: var(--red);
+    margin: 4px 0 14px;
+  }
+
+  /* ---------- Memories page ---------- */
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile {
+    position: relative; border: 1px solid var(--ink); background: #1b1716;
+    cursor: pointer; overflow: hidden; aspect-ratio: 3 / 4; padding: 0;
+  }
+  .tile.wide { grid-column: span 2; aspect-ratio: 16 / 11; }
+  .tile img, .tile video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    filter: sepia(.1); transition: transform .4s;
+  }
+  .tile:hover img, .tile:hover video { transform: scale(1.04); }
+  .tile .cap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 22px 8px 7px; text-align: left;
+    background: linear-gradient(transparent, rgba(0,0,0,.75));
+    color: #fff; font: italic 400 11.5px/1.35 var(--serif-body);
+  }
+  .tile .playicon {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%);
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(245,237,220,.92); display: grid; place-items: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,.4);
+  }
+  .tile .playicon svg { width: 18px; height: 18px; fill: var(--red); margin-left: 3px; }
+  .tile .badge {
+    position: absolute; top: 7px; left: 7px;
+    font: 700 9px/1 var(--serif-body); letter-spacing: .14em; text-transform: uppercase;
+    background: var(--paper); color: var(--ink); padding: 4px 6px 3px;
+  }
+
+  /* ---------- Appreciation page ---------- */
+  .feature-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 520px) { .feature-grid { grid-template-columns: 1fr 1.25fr; } }
+  .feature-grid figure img { aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 30%; }
+  .reasons { list-style: none; counter-reset: r; }
+  .reasons li {
+    counter-increment: r; position: relative; padding: 0 0 10px 38px; margin-bottom: 10px;
+    border-bottom: 1px solid var(--rule); font-size: 14.5px; line-height: 1.5;
+  }
+  .reasons li::before {
+    content: counter(r); position: absolute; left: 0; top: -2px;
+    font: 900 26px/1 var(--serif-head); color: var(--red);
+  }
+  .reasons li b { font-family: var(--serif-head); font-weight: 800; display: block; font-size: 16px; }
+  .pullquote {
+    margin: 16px 0 0; padding: 12px 0; text-align: center;
+    border-top: 3px double var(--ink); border-bottom: 3px double var(--ink);
+    font: italic 600 19px/1.35 var(--serif-head); color: var(--green);
+  }
+
+  /* ---------- Letter page ---------- */
+  .letter {
+    background: rgba(255,255,255,.45); border: 1px solid var(--rule);
+    padding: 20px 18px; position: relative;
+  }
+  .letter::before {
+    content: ""; position: absolute; inset: 5px; border: 1px solid var(--gold); pointer-events: none; opacity: .6;
+  }
+  .letter p { font-size: 15px; line-height: 1.7; }
+  .letter .greet { font-family: var(--script); font-size: 30px; line-height: 1.1; color: var(--red); margin-bottom: 10px; }
+  .letter .sign { margin-top: 16px; }
+  .letter .sign span { display: block; font: italic 400 14px/1.4 var(--serif-body); }
+  .letter .sign strong { display: block; font-family: var(--script); font-weight: 400; font-size: 38px; line-height: 1.1; color: var(--ink); }
+
+  /* ---------- Back page ---------- */
+  .back {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 10px 6px;
+  }
+  .ornaments { display: flex; gap: 22px; margin-bottom: 26px; }
+  .ornament {
+    width: 34px; height: 34px; border-radius: 50%; position: relative;
+    animation: sway 3s ease-in-out infinite; transform-origin: 50% -30px;
+  }
+  .ornament::before {
+    content: ""; position: absolute; left: 50%; top: -30px; width: 1px; height: 26px; background: var(--gold);
+  }
+  .ornament::after {
+    content: ""; position: absolute; left: 50%; top: -6px; width: 10px; height: 7px; transform: translateX(-50%);
+    background: var(--gold); border-radius: 2px;
+  }
+  .ornament:nth-child(1) { background: radial-gradient(circle at 35% 30%, #e46b74, var(--red)); }
+  .ornament:nth-child(2) { background: radial-gradient(circle at 35% 30%, #f5dc9e, var(--gold)); animation-delay: -1s; width: 40px; height: 40px; }
+  .ornament:nth-child(3) { background: radial-gradient(circle at 35% 30%, #5f8a69, var(--green)); animation-delay: -2s; }
+  @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .back .kicker { font: 600 11px/1 var(--serif-body); letter-spacing: .24em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 18px; }
+  .back .big {
+    font: italic 600 clamp(24px, 6.6vw, 32px)/1.25 var(--serif-head); max-width: 420px; margin-bottom: 18px;
+  }
+  .back .script { font-family: var(--script); font-size: clamp(40px, 11vw, 56px); line-height: 1.05; color: var(--red); margin-bottom: 26px; }
+  .again {
+    border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
+    padding: 11px 18px; border-radius: 999px; font: 600 13px/1 var(--serif-body); letter-spacing: .08em;
+  }
+  .again:hover { background: var(--ink); color: var(--paper); }
+
+  /* ---------- Navigation ---------- */
+  .nav {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; gap: 14px; margin-top: 14px;
+    color: #fff; font: 600 12px/1 var(--serif-body); letter-spacing: .14em; text-transform: uppercase;
+  }
+  .nav button {
+    width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.75); background: rgba(122,31,69,.22); color: #fff;
+    display: grid; place-items: center; transition: background .2s, opacity .2s;
+  }
+  .nav button:hover:not(:disabled) { background: rgba(122,31,69,.4); }
+  .nav button:disabled { opacity: .3; cursor: default; }
+  .nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .dots { display: flex; gap: 7px; }
+  .dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.45); transition: background .3s, transform .3s; }
+  .dots span.on { background: #fff; transform: scale(1.3); }
+
+  /* ---------- Lightbox ---------- */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    background: rgba(10,4,5,.94); align-items: center; justify-content: center; flex-direction: column;
+    padding: 56px 16px 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lb-media { max-width: 100%; max-height: calc(100dvh - 140px); display: flex; align-items: center; justify-content: center; }
+  .lb-media img, .lb-media video { max-width: 100%; max-height: calc(100dvh - 140px); border-radius: 4px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  .lb-cap { color: var(--paper); font: italic 400 14px/1.4 var(--serif-body); text-align: center; margin-top: 12px; max-width: 520px; }
+  .lb-btn {
+    position: absolute; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.4); color: #fff;
+    display: grid; place-items: center;
+  }
+  .lb-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .lb-close { top: 10px; right: 12px; }
+  .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
+
+  /* ---------- Scratch intro ---------- */
+  .intro {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 16px; text-align: center; color: var(--paper);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  /* ---------- Memories chapter page ---------- */
+  .chapter {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 0 6px;
+  }
+  .chapter .section-tag { margin-bottom: 22px; }
+  .chapter-rule { width: 70%; border-top: 3px double var(--ink); }
+  .chapter-title {
+    font: 900 clamp(32px, 9.5vw, 50px)/1.04 var(--serif-head); text-transform: uppercase;
+    letter-spacing: -.01em; margin: 20px 0;
+  }
+  .chapter-title em { display: block; font-style: italic; color: var(--red); text-transform: none; font-weight: 800; }
+  .chapter-sub { margin-top: 18px; font: italic 400 15px/1.5 var(--serif-body); color: var(--ink-soft); }
+
+  /* ---------- One memory per page ---------- */
+  .memory-inner { display: flex; flex-direction: column; }
+  .memory-title {
+    font: 900 clamp(24px, 6.6vw, 32px)/1.08 var(--serif-head); margin: 2px 0 12px;
+  }
+  .memory-media {
+    flex: 1 1 auto; min-height: 0; width: 100%; padding: 0;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: #1b1716; border: 1px solid var(--ink);
+  }
+  .memory-media.photo { cursor: zoom-in; }
+  .memory-media img, .memory-media video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .memory-cap {
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule);
+    text-align: center; font: italic 400 14px/1.45 var(--serif-body); color: var(--ink-soft);
+  }
+
+  /* ---------- Music toggle ---------- */
+  .music-toggle {
+    position: fixed; right: 14px; bottom: 14px; z-index: 60;
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.7); background: rgba(122,31,69,.85); color: #fff;
+    display: none; place-items: center; font-size: 18px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.4);
+  }
+  .music-toggle.show { display: grid; }
+  .music-toggle.playing { animation: pulse 2s ease-in-out infinite; }
+  .music-toggle.off { opacity: .6; text-decoration: line-through; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(232,201,135,.45); } 50% { box-shadow: 0 0 0 8px rgba(232,201,135,0); } }
+
+  .intro[hidden] { display: none; }
+  .intro.hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  body.intro-on .book, body.intro-on .nav { visibility: hidden; }
+  .intro .kicker {
+    font: 600 11px/1 var(--serif-body); letter-spacing: .26em; text-transform: uppercase;
+    color: #fff; margin-bottom: 14px;
+  }
+  .intro h1 {
+    font: 900 clamp(32px, 9vw, 48px)/1.05 var(--serif-head); margin-bottom: 26px;
+    color: #fff; text-shadow: 0 2px 14px rgba(122,31,69,.45);
+  }
+  .scratch-card {
+    position: relative; width: min(340px, calc(100vw - 32px)); aspect-ratio: 34 / 23;
+    border-radius: 14px; overflow: hidden;
+    background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    box-shadow: 0 24px 50px -16px rgba(122,31,69,.6), 0 0 0 1px rgba(255,255,255,.6);
+  }
+  .scratch-under {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px; color: var(--ink);
+  }
+  .scratch-under .trophy { font-size: 40px; line-height: 1; margin-bottom: 8px; }
+  .scratch-under .small { font: 600 11px/1.2 var(--serif-body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+  .scratch-under .big { font: 900 clamp(22px, 6.4vw, 28px)/1.1 var(--serif-head); color: var(--red); margin: 6px 0 4px; }
+  .scratch-under .name { font-family: var(--script); font-size: 26px; line-height: 1.1; }
+  #scratchCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    touch-action: none; cursor: grab; transition: opacity .6s ease;
+  }
+  #scratchCanvas.done { opacity: 0; pointer-events: none; }
+  .intro .hint {
+    margin-top: 16px; font: italic 400 14px/1.4 var(--serif-body); color: #fff;
+  }
+  .intro .enter {
+    margin-top: 18px; opacity: 0; transform: translateY(8px); pointer-events: none;
+    transition: opacity .5s ease .3s, transform .5s ease .3s;
+    background: #fff; color: var(--rose-deep);
+  }
+  .intro.revealed .enter { opacity: 1; transform: none; pointer-events: auto; }
+  .intro.revealed .hint { visibility: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page, .page.flipped { transition-duration: .01s; }
+    .turn-hint, .ornament, .record.spinning { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<audio id="bgm" src="music/good-memories.m4a" loop preload="auto"></audio>
+<button class="music-toggle" id="musicToggle" aria-label="Pause or play the music">🎵</button>
+
+<!-- ============ SCRATCH INTRO ============ -->
+<section class="intro" id="intro" hidden>
+  <p class="kicker">Breaking news · Christmas 2026</p>
+  <h1>Guess what's happened? 👀</h1>
+  <div class="scratch-card">
+    <div class="scratch-under">
+      <div class="trophy">🏆</div>
+      <div class="small">It's official</div>
+      <div class="big">You've been named Best Friend of the Year!</div>
+      <div class="name">Olamide Omo Ayinde</div>
+    </div>
+    <canvas id="scratchCanvas" aria-label="Scratch card: scratch to reveal the news"></canvas>
+  </div>
+  <p class="hint">Scratch the gold card with your finger ✨</p>
+  <button class="play-btn enter" id="enterBtn">Read all about it →</button>
+</section>
+
+<main class="book" id="book" aria-live="polite">
+
+  <!-- ============ PAGE 1 — FRONT PAGE ============ -->
+  <article class="page">
+    <div class="page-inner">
+      <header class="masthead">
+        <div class="ears">
+          <span>Christmas Edition</span>
+          <span>“All the love that's fit to print”</span>
+        </div>
+        <h1>The Olamide Times</h1>
+      </header>
+      <div class="dateline">
+        <span>Vol. 1 · No. 1</span>
+        <span>December 2026</span>
+        <span>Price: Priceless</span>
+      </div>
+
+      <h2 class="front-headline">BEST FRIEND<br>OF THE YEAR</h2>
+      <p class="front-sub">Olamide Omo Ayinde named the sweetest, warmest soul of 2026</p>
+
+      <div class="front-cols">
+        <figure class="front-photo">
+          <img src="photos/blue-dress.jpeg" alt="Olamide smiling in her blue gown and beret" style="aspect-ratio: 4 / 5; object-position: 50% 78%">
+          <div class="stamp"><div><b>No. 1</b>Bestie</div></div>
+          <figcaption>Pictured: the winner herself, Olamide Omo Ayinde, looking every bit the Best Friend of the Year.</figcaption>
+        </figure>
+        <div>
+          <p class="dropcap">In a decision that surprised absolutely no one, Olamide Omo Ayinde has been crowned Best Friend of the Year. The judges cited her warmth, her generosity, her playfulness, and her unmatched ability to make one Peace Ajala smile.</p>
+          <div class="weather" style="margin-top:12px">
+            <strong>Today's forecast</strong>
+            100% chance of love, scattered laughter, and a light snowfall of blessings all season long.
+          </div>
+        </div>
+      </div>
+
+      <p class="turn-hint">Swipe or tap → to turn the page</p>
+    </div>
+  </article>
+
+  <!-- ============ MEMORIES INTRO ============ -->
+  <article class="page">
+    <div class="page-inner">
+      <div class="chapter">
+        <span class="section-tag">Our Story</span>
+        <div class="chapter-rule"></div>
+        <h2 class="chapter-title">Let me take you through our <em>small memories</em></h2>
+        <div class="chapter-rule"></div>
+        <p class="chapter-sub">A year and a few months, one page at a time.</p>
+        <p class="turn-hint">Swipe to begin →</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- (one page per memory is added here automatically, from the MEMORIES list) -->
+
+  <!-- ============ FEATURE: WHY EVERYONE LOVES OLAMIDE ============ -->
+  <article class="page" id="memoriesEnd">
+    <div class="page-inner">
+      <div class="runhead"><span>Feature</span><span class="pgnum"></span></div>
+      <div class="double"></div>
+
+      <span class="section-tag">Investigation</span>
+      <h2 class="headline">Why everyone loves Olamide</h2>
+      <p class="byline">By our special correspondent, Peace Ajala</p>
+
+      <div class="feature-grid">
+        <figure>
+          <img src="photos/playful.jpeg" alt="Olamide in a black and white top and pearls, doing a playful pout">
+          <figcaption>Exhibit A: the playful one, caught mid-pout.</figcaption>
+        </figure>
+        <ol class="reasons">
+          <li><b>She's supportive</b>She shows up in ways you never ask for and never expect.</li>
+          <li><b>She's generous</b>She has sent money even when she didn't have much herself. That's her heart.</li>
+          <li><b>She's playful</b>Fun is never far away when she's around.</li>
+          <li><b>She keeps life entertaining</b>Even on the days smiling feels hard, she finds a way.</li>
+          <li><b>She's sweet and warm</b>Being near her just feels like home.</li>
+        </ol>
+      </div>
+
+      <p class="pullquote">“I always wonder what I did to deserve her.”</p>
+    </div>
+  </article>
+
+  <!-- ============ LETTER ============ -->
+  <article class="page">
+    <div class="page-inner">
+      <div class="runhead"><span>Letters to the Editor</span><span class="pgnum"></span></div>
+      <div class="double"></div>
+
+      <div class="letter">
+        <p class="greet">My dearest Olamide Omo Ayinde,</p>
+        <p>Merry Christmas! 🎄</p>
+        <p>It's only been a little over a year, but somehow it feels like you've always been part of my life. I don't think I could have imagined how much one person could change my days, until you.</p>
+        <p>You are the most supportive person I know. You show up for me in ways I never ask for and never expect. You've sent me money even when you didn't have much yourself, and that says everything about the kind of heart you have. Generous. Selfless. Warm.</p>
+        <p>And you make life fun. Your playfulness, your energy, the way you keep me entertained even on days I'm not in the mood to smile: you have no idea how much that means to me.</p>
+        <p>Honestly, I always find myself wondering what I did to deserve you. I still don't have the answer, but I'm grateful every single day that I get to call you my best friend. You hold a special place in my heart that no one else could ever fill.</p>
+        <p>This little newspaper is my gift to you: a home for our memories and a reminder, any time you need it, of how deeply loved and appreciated you are.</p>
+        <p>Here's to many more Christmases, many more laughs, and a friendship that only grows sweeter with time.</p>
+        <div class="sign">
+          <span>With all my love,</span>
+          <strong>Peace Ajala</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ HER SONG (second to last) ============ -->
+  <article class="page">
+    <div class="page-inner">
+      <div class="runhead"><span>Entertainment</span><span class="pgnum"></span></div>
+      <div class="double"></div>
+
+      <span class="section-tag">New release</span>
+      <h2 class="headline">Sola Allyson drops “Ṣ'AYÉ”</h2>
+      <p class="deck">A prayerful song of hope, progress and protection, from a certain someone's favourite artist.</p>
+
+      <p class="love-note">Your favourite artist's new song, babe 💛</p>
+
+      <div class="player-frame">
+        <iframe id="audiomackPlayer" src="https://audiomack.com/embed/sola-allyson/song/saye-live-1" scrolling="no" width="100%" height="252" frameborder="0" title="Ṣ'AYÉ (Live) by Sola Allyson" loading="lazy" allow="autoplay; encrypted-media"></iframe>
+      </div>
+      <p class="play-note">Press play above. The other song pauses so you can hear this one, and comes back when you turn the page 💛</p>
+
+      <p style="margin-top:18px">Every word of this song is a blessing spoken over someone's life. Consider every one of them spoken over yours, Olamide. That's exactly what I wish for you this Christmas and always.</p>
+    </div>
+  </article>
+
+  <!-- ============ PAGE 6 — BACK PAGE ============ -->
+  <article class="page">
+    <div class="page-inner">
+      <div class="back">
+        <div class="ornaments" aria-hidden="true"><span class="ornament"></span><span class="ornament"></span><span class="ornament"></span></div>
+        <p class="kicker">The last word</p>
+        <p class="big">I still wonder what I did to deserve you.</p>
+        <p class="script">Merry Christmas, bestie 💛</p>
+        <button class="again" id="againBtn">Read it again from the start</button>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<nav class="nav" aria-label="Page navigation">
+  <button id="prevBtn" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <button id="nextBtn" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="lb-btn lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="lb-media" id="lbMedia"></div>
+  <p class="lb-cap" id="lbCap"></p>
+</div>
+
+<script>
+/* ======================================================
+   EASY EDITS: change these and save
+   ====================================================== */
+
+// The memories: each one gets its own page, in this order.
+// Change any title or caption to say what's happening in it.
+const MEMORIES = [
+  { type: "photo", src: "photos/together.jpeg",  title: "Us, against the whole world", caption: "Red balloons, big smiles, and my favourite person beside me." },
+  { type: "photo", src: "photos/video-call.png", title: "Late-night calls",            caption: "Even through a screen, you make my day better." },
+  { type: "video", src: "videos/video1.mp4", title: "Caught on camera",            caption: "Press play 💛" },
+  { type: "video", src: "videos/video2.mp4", title: "Another one for the archive", caption: "Press play 💛" },
+  { type: "video", src: "videos/video3.mp4", title: "Moments like these",          caption: "Press play 💛" },
+  { type: "video", src: "videos/video4.mp4", title: "Saved forever",               caption: "Press play 💛" },
+  { type: "video", src: "videos/video5.mp4", title: "One more for the road",       caption: "Press play 💛" },
+];
+
+/* ====================================================== */
+
+// ---------- Background song (Good Memories) ----------
+const bgm = document.getElementById("bgm");
+const musicToggle = document.getElementById("musicToggle");
+bgm.volume = 0.8;
+let musicWanted = false;   // she hasn't paused it herself
+let musicUnlocked = false;
+
+function updateToggle() {
+  musicToggle.classList.toggle("playing", !bgm.paused);
+  musicToggle.classList.toggle("off", bgm.paused);
+}
+bgm.addEventListener("play", updateToggle);
+bgm.addEventListener("pause", updateToggle);
+
+function startMusic() {
+  musicWanted = true;
+  musicToggle.classList.add("show");
+  bgm.play().catch(() => {}).finally(updateToggle);
+}
+function pauseMusicFor() { bgm.pause(); }               // temporary pause (videos, Audiomack)
+function resumeMusic() { if (musicWanted) bgm.play().catch(() => {}); }
+
+// Phones only allow sound after a touch, so "warm up" the player on her first touch
+function unlockMusic() {
+  if (musicUnlocked) return;
+  musicUnlocked = true;
+  bgm.muted = true;
+  bgm.play().then(() => { if (!musicWanted) bgm.pause(); bgm.muted = false; })
+            .catch(() => { bgm.muted = false; });
+}
+
+musicToggle.addEventListener("click", () => {
+  if (bgm.paused) { musicWanted = true; sayePausedBgm = false; bgm.play().catch(() => {}); }
+  else { musicWanted = false; bgm.pause(); }
+});
+
+// ---------- Audiomack player (Ṣ'AYÉ) ----------
+// When she taps inside the Audiomack player, focus moves into it, so pause
+// Good Memories to keep the two songs from clashing. She can tap 🎵 to bring it back.
+const audiomackPlayer = document.getElementById("audiomackPlayer");
+let sayePausedBgm = false;
+window.addEventListener("blur", () => {
+  setTimeout(() => {
+    if (document.activeElement === audiomackPlayer && !bgm.paused) {
+      sayePausedBgm = true;
+      bgm.pause();
+    }
+  }, 0);
+});
+// Audiomack doesn't tell us when she pauses, so when she turns away from the song page:
+// stop Ṣ'AYÉ (by reloading the player) and bring Good Memories back.
+function leavingSongPage() {
+  if (!sayePausedBgm) return;
+  sayePausedBgm = false;
+  audiomackPlayer.src = audiomackPlayer.src;
+  if (musicWanted) bgm.play().catch(() => {});
+}
+
+// ---------- One page per memory ----------
+const book = document.getElementById("book");
+const memoriesEnd = document.getElementById("memoriesEnd");
+MEMORIES.forEach((m, i) => {
+  const page = document.createElement("article");
+  page.className = "page";
+  const media = m.type === "photo"
+    ? `<button class="memory-media photo" aria-label="See this photo bigger"><img src="${m.src}" alt="${m.title}"></button>`
+    : `<div class="memory-media"><video src="${m.src}#t=0.1" controls playsinline preload="metadata"></video></div>`;
+  page.innerHTML = `
+    <div class="page-inner memory-inner">
+      <div class="runhead"><span>Our Story</span><span>Memory ${i + 1} of ${MEMORIES.length}</span></div>
+      <div class="double"></div>
+      <h2 class="memory-title">${m.title}</h2>
+      ${media}
+      <p class="memory-cap">${m.caption}</p>
+    </div>`;
+  book.insertBefore(page, memoriesEnd);
+
+  const photoBtn = page.querySelector(".memory-media.photo");
+  if (photoBtn) photoBtn.addEventListener("click", () => openLightbox(m.src, m.caption));
+  const v = page.querySelector("video");
+  if (v) {
+    v.addEventListener("play", pauseMusicFor);   // song pauses while a memory video plays
+    v.addEventListener("pause", resumeMusic);    // ...and comes back when it stops
+  }
+});
+
+// ---------- Lightbox (tap a photo to see it full screen) ----------
+const lb = document.getElementById("lightbox");
+const lbMedia = document.getElementById("lbMedia");
+const lbCap = document.getElementById("lbCap");
+function openLightbox(src, caption) {
+  lbMedia.innerHTML = `<img src="${src}" alt="">`;
+  lbCap.textContent = caption;
+  lb.classList.add("open");
+}
+function closeLightbox() {
+  lbMedia.innerHTML = "";
+  lb.classList.remove("open");
+}
+document.getElementById("lbClose").onclick = closeLightbox;
+lb.addEventListener("click", (e) => { if (e.target === lb || e.target.tagName === "IMG") closeLightbox(); });
+
+// ---------- Page flipping ----------
+const pages = [...document.querySelectorAll(".page")];
+pages.forEach((p, i) => p.querySelectorAll(".pgnum").forEach(s => s.textContent = "Page " + (i + 1)));
+const dots = document.getElementById("dots");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+let current = 0;
+
+pages.forEach((p, i) => {
+  p.style.zIndex = pages.length - i;
+  dots.appendChild(document.createElement("span"));
+});
+
+function render() {
+  pages.forEach((p, i) => p.classList.toggle("flipped", i < current));
+  [...dots.children].forEach((d, i) => d.classList.toggle("on", i === current));
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === pages.length - 1;
+  if (current === pages.length - 1) setTimeout(burstConfetti, 700);
+}
+function go(n) {
+  if (n < 0 || n >= pages.length || n === current) return;
+  pages[current].querySelectorAll("video").forEach(v => v.pause()); // stop a video when she turns the page
+  if (pages[current].contains(audiomackPlayer)) leavingSongPage();
+  current = n;
+  render();
+}
+prevBtn.onclick = () => go(current - 1);
+nextBtn.onclick = () => go(current + 1);
+document.getElementById("againBtn").onclick = () => go(0);
+
+document.addEventListener("keydown", (e) => {
+  if (lb.classList.contains("open")) {
+    if (e.key === "Escape") closeLightbox();
+    return;
+  }
+  if (e.key === "ArrowRight") go(current + 1);
+  if (e.key === "ArrowLeft") go(current - 1);
+});
+
+// Swipe
+let sx = 0, sy = 0, swipeOnVideo = false;
+book.addEventListener("touchstart", (e) => {
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  swipeOnVideo = e.target.tagName === "VIDEO"; // dragging the video's seek bar shouldn't turn the page
+}, { passive: true });
+book.addEventListener("touchend", (e) => {
+  if (swipeOnVideo) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) go(current + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+const startPage = parseInt((location.hash.match(/page=(\d+)/) || [])[1], 10);
+if (startPage >= 1 && startPage <= pages.length) current = startPage - 1;
+render();
+
+// ---------- Snow ----------
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const snow = document.getElementById("snow");
+const sctx = snow.getContext("2d");
+let flakes = [];
+function sizeCanvas(c) { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; c.getContext("2d").setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+function initSnow() {
+  sizeCanvas(snow);
+  const count = Math.min(120, Math.floor(innerWidth * innerHeight / 9000));
+  flakes = Array.from({ length: count }, () => ({
+    x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+    r: Math.random() * 2.4 + .6, s: Math.random() * .6 + .25, d: Math.random() * Math.PI * 2,
+  }));
+}
+function drawSnow() {
+  sctx.clearRect(0, 0, innerWidth, innerHeight);
+  sctx.fillStyle = "rgba(255,255,255,.9)";
+  for (const f of flakes) {
+    f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .35;
+    if (f.y > innerHeight + 5) { f.y = -5; f.x = Math.random() * innerWidth; }
+    sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); sctx.fill();
+  }
+  if (!reduceMotion) requestAnimationFrame(drawSnow);
+}
+initSnow(); drawSnow();
+addEventListener("resize", () => { initSnow(); sizeCanvas(confetti); });
+
+// ---------- Confetti on the back page ----------
+const confetti = document.getElementById("confetti");
+const cctx = confetti.getContext("2d");
+sizeCanvas(confetti);
+let bits = [], confettiRunning = false;
+function burstConfetti() {
+  if (reduceMotion) return;
+  const colors = ["#9e2430", "#e8c987", "#b8893a", "#2f4a35", "#f5eddc"];
+  for (let i = 0; i < 140; i++) {
+    bits.push({
+      x: innerWidth / 2, y: innerHeight * .45,
+      vx: (Math.random() - .5) * 12, vy: Math.random() * -12 - 3,
+      w: Math.random() * 7 + 4, h: Math.random() * 4 + 3,
+      a: Math.random() * Math.PI, va: (Math.random() - .5) * .3,
+      c: colors[i % colors.length], life: 0,
+    });
+  }
+  if (!confettiRunning) { confettiRunning = true; drawConfetti(); }
+}
+function drawConfetti() {
+  cctx.clearRect(0, 0, innerWidth, innerHeight);
+  bits = bits.filter(b => b.y < innerHeight + 20 && b.life < 400);
+  for (const b of bits) {
+    b.vy += .25; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.a += b.va; b.life++;
+    cctx.save(); cctx.translate(b.x, b.y); cctx.rotate(b.a);
+    cctx.fillStyle = b.c; cctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cctx.restore();
+  }
+  if (bits.length) requestAnimationFrame(drawConfetti);
+  else { confettiRunning = false; cctx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+// ---------- Scratch intro (first visit only; add #intro to the link to see it again) ----------
+(function scratchIntro() {
+  const SEEN_KEY = "olamide-times-intro-seen";
+  let seen = false;
+  try { seen = localStorage.getItem(SEEN_KEY) === "1"; } catch (e) {}
+  if (seen && !/intro/.test(location.hash)) {
+    // Return visit: no scratch card, so start the song on her first touch
+    const firstTouch = () => { unlockMusic(); startMusic(); };
+    document.addEventListener("pointerdown", firstTouch, { once: true });
+    return;
+  }
+
+  const intro = document.getElementById("intro");
+  const canvas = document.getElementById("scratchCanvas");
+  const ctx = canvas.getContext("2d");
+  intro.hidden = false;
+  document.body.classList.add("intro-on");
+
+  let w = 0, h = 0, revealed = false;
+  function paintFoil() {
+    const r = canvas.getBoundingClientRect();
+    w = r.width; h = r.height;
+    canvas.width = w * devicePixelRatio; canvas.height = h * devicePixelRatio;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#a8782c"); g.addColorStop(.3, "#f1d28c"); g.addColorStop(.5, "#c99a45");
+    g.addColorStop(.7, "#f6dfa3"); g.addColorStop(1, "#9c6f27");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { // glitter
+      ctx.fillStyle = `rgba(255,255,255,${Math.random() * .35})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+    }
+    ctx.fillStyle = "rgba(60,35,5,.75)";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "800 22px 'Playfair Display', Georgia, serif";
+    ctx.fillText("Scratch here ✨", w / 2, h / 2 - 8);
+    ctx.font = "italic 13px Lora, Georgia, serif";
+    ctx.fillText("something special is underneath", w / 2, h / 2 + 20);
+  }
+  // Wait for fonts so the foil text uses the pretty font
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(paintFoil);
+
+  let drawing = false, last = null, moves = 0;
+  function pos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function scratch(p) {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineWidth = 46; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    if (last) { ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    ctx.arc(p.x, p.y, 23, 0, Math.PI * 2); ctx.fill();
+    last = p;
+    if (++moves % 6 === 0) checkCleared();
+  }
+  function checkCleared() {
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let clear = 0, total = 0;
+    for (let i = 3; i < data.length; i += 4 * 24) { total++; if (data[i] < 40) clear++; }
+    if (clear / total > 0.5) reveal();
+  }
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    canvas.classList.add("done");
+    intro.classList.add("revealed");
+    startMusic();   // 🎵 Good Memories starts the moment the surprise appears
+    burstConfetti();
+  }
+  canvas.addEventListener("pointerdown", (e) => { unlockMusic(); drawing = true; last = null; canvas.setPointerCapture(e.pointerId); scratch(pos(e)); });
+  canvas.addEventListener("pointermove", (e) => { if (drawing) scratch(pos(e)); });
+  ["pointerup", "pointercancel"].forEach(t => canvas.addEventListener(t, () => { drawing = false; last = null; if (!revealed) checkCleared(); }));
+
+  document.getElementById("enterBtn").addEventListener("click", () => {
+    if (bgm.paused && musicWanted) bgm.play().catch(() => {}); // backup: a real tap always allows sound
+    try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) {}
+    intro.classList.add("hide");
+    document.body.classList.remove("intro-on");
+    setTimeout(() => { intro.hidden = true; }, 700);
+  });
+})();
+</script>
+</body>
+</html>
