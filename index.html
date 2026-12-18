@@ -335,6 +335,13 @@
   .back .big {
     font: italic 600 clamp(24px, 6.6vw, 32px)/1.25 var(--serif-head); max-width: 420px; margin-bottom: 18px;
   }
+  .back .iloveyou {
+    font: 900 clamp(44px, 13vw, 68px)/1 var(--serif-head); letter-spacing: .01em;
+    color: var(--red); margin: 4px 0 22px;
+    animation: beat 1.6s ease-in-out infinite;
+  }
+  .back .iloveyou span { display: inline-block; font-size: .8em; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 12% { transform: scale(1.06); } 24% { transform: scale(1); } 36% { transform: scale(1.04); } }
   .back .script { font-family: var(--script); font-size: clamp(40px, 11vw, 56px); line-height: 1.05; color: var(--red); margin-bottom: 26px; }
   .again {
     border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
@@ -638,6 +645,7 @@
         <div class="ornaments" aria-hidden="true"><span class="ornament"></span><span class="ornament"></span><span class="ornament"></span></div>
         <p class="kicker">The last word</p>
         <p class="big">I still wonder what I did to deserve you.</p>
+        <p class="iloveyou">I LOVE YOU <span aria-hidden="true">❤</span></p>
         <p class="script">Merry Christmas, bestie 💛</p>
         <button class="again" id="againBtn">Read it again from the start</button>
       </div>
