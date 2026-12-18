@@ -526,7 +526,7 @@
 
       <div class="front-cols">
         <figure class="front-photo">
-          <img src="photos/blue-dress.jpeg" alt="Olamide smiling in her blue gown and beret" style="aspect-ratio: 4 / 5; object-position: 50% 78%">
+          <img src="photos/blue-dress.jpg" alt="Olamide smiling in her blue gown and beret" style="aspect-ratio: 4 / 5; object-position: 50% 78%">
           <div class="stamp"><div><b>No. 1</b>Bestie</div></div>
           <figcaption>Pictured: the winner herself, Olamide Omo Ayinde, looking every bit the Best Friend of the Year.</figcaption>
         </figure>
@@ -571,7 +571,7 @@
 
       <div class="feature-grid">
         <figure>
-          <img src="photos/playful.jpeg" alt="Olamide in a black and white top and pearls, doing a playful pout">
+          <img src="photos/playful.jpg" alt="Olamide in a black and white top and pearls, doing a playful pout">
           <figcaption>Exhibit A: the playful one, caught mid-pout.</figcaption>
         </figure>
         <ol class="reasons">
@@ -623,7 +623,7 @@
       <p class="love-note">Your favourite artist's new song, babe 💛</p>
 
       <div class="player-frame">
-        <iframe id="audiomackPlayer" src="https://audiomack.com/embed/sola-allyson/song/saye-live-1" scrolling="no" width="100%" height="252" frameborder="0" title="Ṣ'AYÉ (Live) by Sola Allyson" loading="lazy" allow="autoplay; encrypted-media"></iframe>
+        <iframe id="audiomackPlayer" data-src="https://audiomack.com/embed/sola-allyson/song/saye-live-1" scrolling="no" width="100%" height="252" frameborder="0" title="Ṣ'AYÉ (Live) by Sola Allyson" loading="lazy" allow="autoplay; encrypted-media"></iframe>
       </div>
       <p class="play-note">Press play above. The other song pauses so you can hear this one, and comes back when you turn the page 💛</p>
 
@@ -666,13 +666,13 @@
 // The memories: each one gets its own page, in this order.
 // Change any title or caption to say what's happening in it.
 const MEMORIES = [
-  { type: "photo", src: "photos/together.jpeg",  title: "Us, against the whole world", caption: "Red balloons, big smiles, and my favourite person beside me." },
-  { type: "photo", src: "photos/video-call.png", title: "Late-night calls",            caption: "Even through a screen, you make my day better." },
-  { type: "video", src: "videos/video1.mp4", title: "Caught on camera",            caption: "Press play 💛" },
-  { type: "video", src: "videos/video2.mp4", title: "Another one for the archive", caption: "Press play 💛" },
-  { type: "video", src: "videos/video3.mp4", title: "Moments like these",          caption: "Press play 💛" },
-  { type: "video", src: "videos/video4.mp4", title: "Saved forever",               caption: "Press play 💛" },
-  { type: "video", src: "videos/video5.mp4", title: "One more for the road",       caption: "Press play 💛" },
+  { type: "photo", src: "photos/together.jpg",   title: "Us, against the whole world", caption: "Red balloons, big smiles, and my favourite person beside me." },
+  { type: "photo", src: "photos/video-call.jpg", title: "Late-night calls",            caption: "Even through a screen, you make my day better." },
+  { type: "video", src: "videos/video1.mp4", poster: "posters/video1.jpg", title: "Caught on camera",            caption: "Press play 💛" },
+  { type: "video", src: "videos/video2.mp4", poster: "posters/video2.jpg", title: "Another one for the archive", caption: "Press play 💛" },
+  { type: "video", src: "videos/video3.mp4", poster: "posters/video3.jpg", title: "Moments like these",          caption: "Press play 💛" },
+  { type: "video", src: "videos/video4.mp4", poster: "posters/video4.jpg", title: "Saved forever",               caption: "Press play 💛" },
+  { type: "video", src: "videos/video5.mp4", poster: "posters/video5.jpg", title: "One more for the road",       caption: "Press play 💛" },
 ];
 
 /* ====================================================== */
@@ -731,7 +731,7 @@ window.addEventListener("blur", () => {
 function leavingSongPage() {
   if (!sayePausedBgm) return;
   sayePausedBgm = false;
-  audiomackPlayer.src = audiomackPlayer.src;
+  audiomackPlayer.src = audiomackPlayer.dataset.src;
   if (musicWanted) bgm.play().catch(() => {});
 }
 
@@ -743,7 +743,7 @@ MEMORIES.forEach((m, i) => {
   page.className = "page";
   const media = m.type === "photo"
     ? `<button class="memory-media photo" aria-label="See this photo bigger"><img src="${m.src}" alt="${m.title}"></button>`
-    : `<div class="memory-media"><video src="${m.src}#t=0.1" controls playsinline preload="metadata"></video></div>`;
+    : `<div class="memory-media"><video src="${m.src}" poster="${m.poster}" controls playsinline preload="none"></video></div>`;
   page.innerHTML = `
     <div class="page-inner memory-inner">
       <div class="runhead"><span>Our Story</span><span>Memory ${i + 1} of ${MEMORIES.length}</span></div>
@@ -798,6 +798,9 @@ function render() {
   prevBtn.disabled = current === 0;
   nextBtn.disabled = current === pages.length - 1;
   if (current === pages.length - 1) setTimeout(burstConfetti, 700);
+  // Load the Audiomack player only when she's one page away from it
+  const songPage = pages.findIndex(p => p.contains(audiomackPlayer));
+  if (current >= songPage - 1 && !audiomackPlayer.getAttribute("src")) audiomackPlayer.src = audiomackPlayer.dataset.src;
 }
 function go(n) {
   if (n < 0 || n >= pages.length || n === current) return;
@@ -840,7 +843,8 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const snow = document.getElementById("snow");
 const sctx = snow.getContext("2d");
 let flakes = [];
-function sizeCanvas(c) { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; c.getContext("2d").setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+const canvasDpr = Math.min(devicePixelRatio || 1, 2);
+function sizeCanvas(c) { c.width = innerWidth * canvasDpr; c.height = innerHeight * canvasDpr; c.getContext("2d").setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0); }
 function initSnow() {
   sizeCanvas(snow);
   const count = Math.min(120, Math.floor(innerWidth * innerHeight / 9000));
@@ -893,21 +897,12 @@ function drawConfetti() {
   else { confettiRunning = false; cctx.clearRect(0, 0, innerWidth, innerHeight); }
 }
 
-// ---------- Scratch intro (first visit only; add #intro to the link to see it again) ----------
+// ---------- Scratch intro (shows every time the site opens or reloads) ----------
 (function scratchIntro() {
-  const SEEN_KEY = "olamide-times-intro-seen";
-  let seen = false;
-  try { seen = localStorage.getItem(SEEN_KEY) === "1"; } catch (e) {}
-  if (seen && !/intro/.test(location.hash)) {
-    // Return visit: no scratch card, so start the song on her first touch
-    const firstTouch = () => { unlockMusic(); startMusic(); };
-    document.addEventListener("pointerdown", firstTouch, { once: true });
-    return;
-  }
-
   const intro = document.getElementById("intro");
   const canvas = document.getElementById("scratchCanvas");
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const dpr = Math.min(devicePixelRatio || 1, 2);
   intro.hidden = false;
   document.body.classList.add("intro-on");
 
@@ -915,8 +910,8 @@ function drawConfetti() {
   function paintFoil() {
     const r = canvas.getBoundingClientRect();
     w = r.width; h = r.height;
-    canvas.width = w * devicePixelRatio; canvas.height = h * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = "source-over";
     const g = ctx.createLinearGradient(0, 0, w, h);
     g.addColorStop(0, "#a8782c"); g.addColorStop(.3, "#f1d28c"); g.addColorStop(.5, "#c99a45");
@@ -945,7 +940,7 @@ function drawConfetti() {
     if (last) { ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
     ctx.arc(p.x, p.y, 23, 0, Math.PI * 2); ctx.fill();
     last = p;
-    if (++moves % 6 === 0) checkCleared();
+    if (++moves % 12 === 0) checkCleared();
   }
   function checkCleared() {
     const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -967,7 +962,6 @@ function drawConfetti() {
 
   document.getElementById("enterBtn").addEventListener("click", () => {
     if (bgm.paused && musicWanted) bgm.play().catch(() => {}); // backup: a real tap always allows sound
-    try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) {}
     intro.classList.add("hide");
     document.body.classList.remove("intro-on");
     setTimeout(() => { intro.hidden = true; }, 700);
